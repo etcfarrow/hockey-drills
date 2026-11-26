@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>20-Min Hockey Session</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏑</text></svg>">
+<style>
+  :root{
+    --bg:#0b1a2e; --bg2:#10243f; --card:#142c4c; --line:#22416a;
+    --text:#eef4ff; --muted:#9db2d1; --accent:#c6ff3d; --accent-ink:#0b1a2e;
+    --warmup:#ffb400; --skills:#00e0a4; --shooting:#ff4d6d; --cooldown:#4dabff;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--text);
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 60px, transparent 60px 120px),
+      linear-gradient(180deg,#0b1a2e 0%,#0d2140 100%);
+    min-height:100vh;
+    padding-bottom:calc(190px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+  header{padding:calc(18px + env(safe-area-inset-top)) 0 10px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);
+        display:grid;place-items:center;font-size:24px;transform:skewX(-8deg);flex:none}
+  h1{font-size:26px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.5px;line-height:1}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .profile{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+  .pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--bg2);
+        border:1px solid var(--line);color:var(--muted)}
+  .pill b{color:var(--text)}
+
+  .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:16px 0 6px;flex-wrap:wrap}
+  .total{font-weight:900;font-style:italic;text-transform:uppercase;font-size:14px;color:var(--muted);letter-spacing:.5px}
+  .total b{color:var(--accent);font-size:18px}
+  button{font:inherit;cursor:pointer;border:none;-webkit-tap-highlight-color:transparent}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;
+       font-size:14px;padding:12px 16px;border-radius:12px;min-height:44px;transition:transform .08s, filter .15s}
+  .btn:active{transform:scale(.96)}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);font-style:italic}
+  .btn-ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--muted)}
+
+  .drills{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;position:relative;
+        transition:border-color .2s, box-shadow .2s}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+  .card.active{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent)}
+  .card.done{opacity:.72}
+  .card-body{padding:16px 16px 14px 22px}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;text-transform:uppercase;
+       letter-spacing:.8px;color:var(--c)}
+  .num{width:22px;height:22px;border-radius:6px;background:var(--c);color:var(--accent-ink);display:grid;place-items:center;font-size:12px}
+  .mins{font-weight:900;font-style:italic;font-size:15px;white-space:nowrap}
+  .mins small{color:var(--muted);font-weight:700;font-style:normal;font-size:12px}
+  .card h2{font-size:20px;font-weight:900;font-style:italic;text-transform:uppercase;margin:8px 0 6px;line-height:1.15}
+  .desc{color:#d6e2f5;font-size:15px;line-height:1.5}
+  .cue{margin-top:10px;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:10px;
+       background:rgba(198,255,61,.08);border:1px dashed rgba(198,255,61,.35)}
+  .cue b{color:var(--accent);text-transform:uppercase;font-size:11px;letter-spacing:.8px;display:block;margin-bottom:2px}
+  .kit{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .kit span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px;background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
+  .card-actions{display:flex;gap:8px;margin-top:14px}
+  .card-actions .btn{flex:1;justify-content:center;padding:10px 12px;font-size:13px}
+  .btn-run{background:var(--c);color:var(--accent-ink)}
+  .done-badge{display:none;font-size:12px;font-weight:900;color:var(--accent);text-transform:uppercase}
+  .card.done .done-badge{display:inline}
+  .bar{height:5px;background:rgba(255,255,255,.06)}
+  .bar i{display:block;height:100%;width:0;background:var(--c);transition:width .25s linear}
+  .card.swapping{animation:flip .35s ease}
+  @keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(80deg);opacity:.4}100%{transform:rotateX(0)}}
+
+  .settings{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0 4px;color:var(--muted);font-size:14px}
+  .settings label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .settings input{width:20px;height:20px;accent-color:var(--accent)}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin:22px 0 8px;line-height:1.5}
+
+  /* sticky player */
+  .player{position:fixed;left:0;right:0;bottom:0;z-index:10;
+          background:rgba(8,19,34,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+          border-top:2px solid var(--pc,var(--accent));padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+  .player .wrap{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+  .now{min-width:0}
+  .now-label{font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--pc,var(--accent))}
+  .now-name{font-weight:900;font-style:italic;text-transform:uppercase;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clock{font-variant-numeric:tabular-nums;font-weight:900;font-style:italic;font-size:52px;line-height:1;letter-spacing:-1px;text-align:right}
+  .clock.warn{color:var(--shooting);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  .controls{grid-column:1 / -1;display:flex;gap:8px}
+  .controls .btn{flex:1;justify-content:center;padding:12px 8px}
+  .controls .play{flex:2}
+  .overall{grid-column:1 / -1;height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;display:flex;gap:2px}
+  .overall i{display:block;height:100%;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+  .overall i b{position:absolute;inset:0;width:0;background:var(--c)}
+
+  .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 60px));
+         background:var(--accent);color:var(--accent-ink);font-weight:900;font-style:italic;text-transform:uppercase;
+         padding:12px 18px;border-radius:12px;z-index:20;transition:transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.4);
+         max-width:90vw;text-align:center}
+  .toast.show{transform:translate(-50%,0)}
+
+  @media (min-width:600px){
+    h1{font-size:32px}
+    .clock{font-size:64px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">🏑</div>
+      <div>
+        <h1>20-Min <span>Session</span></h1>
+        <div class="sub">Talent academy training · solo friendly</div>
+      </div>
+    </div>
+    <div class="profile">
+      <span class="pill">Age <b>16</b></span>
+      <span class="pill">Role <b>Box-to-box attacking mid</b></span>
+      <span class="pill">Pathway <b>England Hockey</b></span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="total">Total <b id="totalMins">20</b> min · 4 drills</div>
+    <button class="btn btn-primary" id="newSession">🔀 New session</button>
+  </div>
+
+  <main class="drills" id="drills"></main>
+
+  <div class="settings">
+    <label><input type="checkbox" id="autoNext" checked> Auto-start next drill</label>
+    <label><input type="checkbox" id="sound" checked> Beeps</label>
+  </div>
+
+  <footer>
+    Tap ▶ to run the whole session. The timer beeps for the last 3 seconds and moves to the next drill on its own.<br>
+    Warm up properly, hydrate, and wear a gum shield and shin pads when shooting with others around.
+  </footer>
+</div>
+
+<div class="player" id="player">
+  <div class="wrap">
+    <div class="now">
+      <div class="now-label" id="nowLabel">Drill 1 of 4 · Warm-up</div>
+      <div class="now-name" id="nowName">—</div>
+    </div>
+    <div class="clock" id="clock">0:00</div>
+    <div class="overall" id="overall"></div>
+    <div class="controls">
+      <button class="btn btn-ghost" id="prevBtn" aria-label="Previous drill">⏮</button>
+      <button class="btn btn-ghost" id="resetBtn" aria-label="Restart drill">↺</button>
+      <button class="btn btn-primary play" id="playBtn">▶ Start</button>
+      <button class="btn btn-ghost" id="nextBtn" aria-label="Next drill">⏭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const CATS = {
+    warmup:   { label: "Warm-up",      mins: 4, color: "var(--warmup)" },
+    skills:   { label: "Stick skills", mins: 6, color: "var(--skills)" },
+    shooting: { label: "Shooting",     mins: 6, color: "var(--shooting)" },
+    cooldown: { label: "Cool-down",    mins: 4, color: "var(--cooldown)" }
+  };
+  const ORDER = ["warmup", "skills", "shooting", "cooldown"];
+
+  // ---- Drill library (31 drills) ----
+  const DRILLS = [
+    // WARM-UP (4 min)
+    { id:"w1", cat:"warmup", name:"Dynamic Movement Lanes",
+      desc:"Two cones 15m apart. One length each: jog, high knees, heel flicks, side shuffle both ways, carioca, backwards run, then two lengths at 80%.",
+      cue:"Midfielders cover 8–10km a game. Stay light on the balls of your feet and finish each lane with a shoulder check.",
+      kit:["2 cones"] },
+    { id:"w2", cat:"warmup", name:"Dribble Pulse",
+      desc:"Loose open-stick dribble round a 10m square. At each corner, explode for 5 steps, then settle back to 60% pace.",
+      cue:"Keep the ball out in front at 1 o'clock so you can see the pitch, not your feet.",
+      kit:["Stick","Ball","4 cones"] },
+    { id:"w3", cat:"warmup", name:"Box-to-Box Shuttles",
+      desc:"Carry the ball over 25m and back, building from 50% to 85% across the reps. Walk back for 10 seconds between reps.",
+      cue:"Practise the transition. Look up on your first touch and pick a pass before you take off.",
+      kit:["Stick","Ball","2 cones"] },
+    { id:"w4", cat:"warmup", name:"Indian Dribble Activation",
+      desc:"30 seconds of stationary Indian dribble, then walking, then jogging. Fix your eyes on a target 20m away the whole time.",
+      cue:"Soft hands and a loose left-hand grip. Make the stick do the work, not your arms.",
+      kit:["Stick","Ball"] },
+    { id:"w5", cat:"warmup", name:"Hip & Hamstring Flow",
+      desc:"Leg swings (front and side), world's greatest stretch, walking lunge with a twist, A-skips and B-skips. 30 seconds each.",
+      cue:"Get low early. A deep body position is what lets you win 50/50s in midfield.",
+      kit:["No kit"] },
+    { id:"w6", cat:"warmup", name:"Wall Pass Rhythm",
+      desc:"3–5m from a wall or rebound board: push, receive forehand, push, receive reverse. Keep a steady rhythm and step back 1m every minute.",
+      cue:"Receive with the stick already angled to where you want to play next.",
+      kit:["Stick","Ball","Wall or rebound board"] },
+    { id:"w7", cat:"warmup", name:"Scan & Go",
+      desc:"Jog round a 4-cone square. At every cone, check over both shoulders and then sprint 5m to the next cone.",
+      cue:"Elite mids scan 4–6 times before they receive. Make it a habit even when you're tired.",
+      kit:["4 cones"] },
+    { id:"w8", cat:"warmup", name:"Aerial Juggle Wake-Up",
+      desc:"Bounce the ball on the stick face: 10 on the forehand, 10 on the reverse, then alternate. Start again from 1 if it drops.",
+      cue:"Watching the ball sharpens your eye before the faster stick work.",
+      kit:["Stick","Ball"] },
+
+    // STICK SKILLS (6 min)
+    { id:"s1", cat:"skills", name:"3D Lift Gates",
+      desc:"Lay 4 sticks or mini hurdles flat 4m apart. Dribble at pace and lift the ball over each one, alternating forehand and reverse lifts.",
+      cue:"Lift late, after the defender commits. Land the ball in front so you keep your speed.",
+      kit:["Stick","Ball","4 spare sticks or mini hurdles"] },
+    { id:"s2", cat:"skills", name:"Receive on the Half-Turn",
+      desc:"Pass into the wall, then receive on an open body and turn out through a cone gate to your left or right. Alternate the gates and finish with a sprint.",
+      cue:"Box-to-box means receiving under pressure. Open your hips before the ball arrives and take your first touch away from the 'defender'.",
+      kit:["Stick","Ball","Wall","4 cones"] },
+    { id:"s3", cat:"skills", name:"Pull-Back & Dutch Spin",
+      desc:"Drive at a cone, pull the ball back, spin 360° away from it and accelerate 10m. Do 3 reps turning left, then 3 turning right.",
+      cue:"Shield with your body during the spin. Your hips stay between the ball and the defender.",
+      kit:["Stick","Ball","2 cones"] },
+    { id:"s4", cat:"skills", name:"Reverse Stick Slalom",
+      desc:"Slalom through 6 cones 1.5m apart on the reverse stick only. Then come back on forehand-reverse drags.",
+      cue:"Take your right hand down the grip to lower your body. Speed comes from your feet.",
+      kit:["Stick","Ball","6 cones"] },
+    { id:"s5", cat:"skills", name:"Elimination Circuit",
+      desc:"4 cones as defenders, 5m apart. Beat each one with a different move: V-drag, Indian drag, 3D lift, then a toomahawk drag. Rotate the order on each lap.",
+      cue:"Change pace after every elimination. The move creates space; the burst uses it.",
+      kit:["Stick","Ball","4 cones"] },
+    { id:"s6", cat:"skills", name:"Overhead Distribution",
+      desc:"Mark a 5m target zone 30–40m away. Hit 8–10 aerials from a still ball, then 8–10 off a 3-step carry.",
+      cue:"Switching play over the top is a weapon for midfielders. Keep the ball face open and follow through high. Check the area is clear first!",
+      kit:["Stick","6+ balls","4 cones","Open space"] },
+    { id:"s7", cat:"skills", name:"Tight Box Mastery",
+      desc:"Stay inside a 3×3m box and keep the ball moving with drags, pulls and spins. Change direction every 3 seconds without leaving the box.",
+      cue:"Keep your head up and imagine pressure on two sides. This is how you play out of a midfield press.",
+      kit:["Stick","Ball","4 cones"] },
+    { id:"s8", cat:"skills", name:"One-Touch Redirects",
+      desc:"Stand at an angle to a rebound board and redirect each return first time into a cone gate to your side. Swap sides after 1 minute.",
+      cue:"Angle the stick face before contact. One-touch play keeps the attack moving through midfield.",
+      kit:["Stick","Ball","Rebound board or wall","2 cones"] },
+
+    // SHOOTING (6 min)
+    { id:"h1", cat:"shooting", name:"Reverse Stick Strike",
+      desc:"Carry right from the top of the D and hit a reverse-stick shot at the far post. Use 6 balls, then reset.",
+      cue:"Get your body over the ball and keep the shot low and hard. A deflection is a goal chance too.",
+      kit:["Stick","6+ balls","Goal","1 cone"] },
+    { id:"h2", cat:"shooting", name:"Slap to the Corners",
+      desc:"From the edge of the D, slap-hit 3 balls to the bottom-left corner and then 3 to the bottom-right, on the move.",
+      cue:"Long grip, flat stick. Aim inside the post, not at it.",
+      kit:["Stick","6+ balls","Goal","Cones as corner targets"] },
+    { id:"h3", cat:"shooting", name:"Tomahawk Finishes",
+      desc:"Drive along the left side of the D and finish with a tomahawk across your body. Alternate near post and far post.",
+      cue:"Line up your eyes, the ball and the target before the swing.",
+      kit:["Stick","6+ balls","Goal"] },
+    { id:"h4", cat:"shooting", name:"Late-Arriving Midfielder",
+      desc:"Start at the 23m line. Sprint into the D, collect a ball you placed at the penalty spot and shoot within 2 touches.",
+      cue:"Your goals come from arriving late. Time your run, then finish while you're still in motion.",
+      kit:["Stick","6+ balls","Goal","Cones"] },
+    { id:"h5", cat:"shooting", name:"Rebound Deflections",
+      desc:"Push the ball hard at an angled rebound board near the post and deflect the return into goal. Practise forehand and reverse deflections.",
+      cue:"Present the stick early and still. Let the ball's pace do the work.",
+      kit:["Stick","Balls","Rebound board","Goal"] },
+    { id:"h6", cat:"shooting", name:"Drag Flick Reps",
+      desc:"From the penalty spot area, drag flick to the top corners. Focus on a long drag and a low body before releasing.",
+      cue:"Use quality reps, not volume. Stop when your technique drops.",
+      kit:["Stick","6+ balls","Goal"] },
+    { id:"h7", cat:"shooting", name:"Lift & Volley Finish",
+      desc:"3D-lift the ball over a flat stick at the top of the D and shoot on the drop or straight after the bounce.",
+      cue:"Elite skill under control. Stay balanced and don't rush the shot.",
+      kit:["Stick","6+ balls","Goal","1 spare stick"] },
+    { id:"h8", cat:"shooting", name:"Beat & Shoot",
+      desc:"Put a cone 'defender' at the top of the D. Eliminate it, then shoot within 1 touch. Alternate eliminating left and right.",
+      cue:"Shoot off the elimination touch where you can. Keepers hate a short backlift.",
+      kit:["Stick","6+ balls","Goal","1 cone"] },
+
+    // COOL-DOWN (4 min)
+    { id:"c1", cat:"cooldown", name:"Walking Touches & Breathing",
+      desc:"Walk slowly with the ball and do light Indian dribbles. Breathe in for 4, hold for 4, out for 4.",
+      cue:"Bring your heart rate down gradually. Don't just stop.",
+      kit:["Stick","Ball"] },
+    { id:"c2", cat:"cooldown", name:"Static Stretch Circuit",
+      desc:"Hold each stretch for 30 seconds: hamstrings, quads, hip flexors, calves, glutes, then lower back.",
+      cue:"Hockey's low stance tightens hip flexors and the lower back, so spend extra time there.",
+      kit:["No kit"] },
+    { id:"c3", cat:"cooldown", name:"Hip Mobility Flow",
+      desc:"90/90 switches, pigeon stretch on each side, frog stretch, then deep squat holds.",
+      cue:"Mobile hips help you get low and turn faster in midfield.",
+      kit:["Mat (optional)"] },
+    { id:"c4", cat:"cooldown", name:"Wrist & Back Release",
+      desc:"Wrist circles and flexor/extensor stretches, then cat-cow, child's pose and thread-the-needle.",
+      cue:"Your wrists take a lot of load from drags and aerials, so look after them.",
+      kit:["Mat (optional)"] },
+    { id:"c5", cat:"cooldown", name:"Foam Roll Reset",
+      desc:"Roll your calves, quads, IT band and upper back for 45 seconds each, moving slowly.",
+      cue:"Breathe through tight spots. Don't roll directly over joints.",
+      kit:["Foam roller"] },
+    { id:"c6", cat:"cooldown", name:"Reflection Walk",
+      desc:"Walk a lap, then stretch gently. Name your best rep from today and one thing to sharpen next time.",
+      cue:"Pathway players who reflect improve faster. Note it on your phone.",
+      kit:["No kit"] },
+    { id:"c7", cat:"cooldown", name:"Easy Ball Mastery",
+      desc:"Slow, stationary toe-drags, pulls and rolls while your breathing settles. Keep it smooth and relaxed.",
+      cue:"Low intensity, high touch. Finish feeling good on the ball.",
+      kit:["Stick","Ball"] }
+  ];
+
+  const byId = Object.fromEntries(DRILLS.map(d => [d.id, d]));
+  const poolFor = cat => DRILLS.filter(d => d.cat === cat);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  // ---- State ----
+  const STORE_KEY = "hockeyDrills.v1";
+  let session = [];     // drill ids in ORDER
+  let idx = 0;          // current drill
+  let remaining = 0;    // seconds
+  let running = false;
+  let endAt = 0;
+  let done = [false,false,false,false];
+  let lastBeep = null;
+  let wakeLock = null;
+
+  const durOf = i => CATS[ORDER[i]].mins * 60;
+
+  function save(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ session,
+      autoNext: $("autoNext").checked, sound: $("sound").checked })); } catch(e){}
+  }
+  function load(){
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch(e){ return null; }
+  }
+
+  function newSession(avoid = []){
+    session = ORDER.map((cat, i) => {
+      const pool = poolFor(cat).filter(d => d.id !== avoid[i]);
+      return pick(pool).id;
+    });
+  }
+
+  // ---- DOM ----
+  const $ = id => document.getElementById(id);
+  const fmt = s => { s = Math.ceil(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+
+  function render(){
+    const host = $("drills");
+    host.innerHTML = "";
+    session.forEach((id, i) => {
+      const d = byId[id], c = CATS[d.cat];
+      const card = document.createElement("article");
+      card.className = "card" + (i === idx ? " active" : "") + (done[i] ? " done" : "");
+      card.style.setProperty("--c", c.color);
+      card.id = "card" + i;
+      card.innerHTML = `
+        <div class="card-body">
+          <div class="card-top">
+            <span class="tag"><span class="num">${i+1}</span>${c.label} <span class="done-badge">✓ Done</span></span>
+            <span class="mins">${c.mins} <small>min</small></span>
+          </div>
+          <h2>${d.name}</h2>
+          <p class="desc">${d.desc}</p>
+          <div class="cue"><b>Coach's cue</b>${d.cue}</div>
+          <div class="kit">${d.kit.map(k => `<span>${k}</span>`).join("")}</div>
+          <div class="card-actions">
+            <button class="btn btn-ghost" data-swap="${i}">⇄ Swap</button>
+            <button class="btn btn-run" data-run="${i}">▶ Run this</button>
+          </div>
+        </div>
+        <div class="bar"><i id="bar${i}"></i></div>`;
+      host.appendChild(card);
+    });
+    const ov = $("overall");
+    ov.innerHTML = ORDER.map((cat,i) =>
+      `<i style="flex:${CATS[cat].mins};--c:${CATS[cat].color}"><b id="ov${i}"></b></i>`).join("");
+    updatePlayer();
+  }
+
+  function updatePlayer(){
+    const d = byId[session[idx]], c = CATS[d.cat];
+    $("player").style.setProperty("--pc", c.color);
+    $("nowLabel").textContent = `Drill ${idx+1} of 4 · ${c.label}`;
+    $("nowName").textContent = d.name;
+    $("clock").textContent = fmt(remaining);
+    $("clock").classList.toggle("warn", running && remaining <= 10);
+    $("playBtn").textContent = running ? "⏸ Pause" : (remaining < durOf(idx) && remaining > 0 ? "▶ Resume" : "▶ Start");
+    document.querySelectorAll(".card").forEach((el,i) => {
+      el.classList.toggle("active", i === idx);
+      el.classList.toggle("done", done[i]);
+    });
+    for (let i = 0; i < 4; i++){
+      let p = done[i] ? 1 : (i === idx ? 1 - remaining / durOf(i) : 0);
+      const bar = $("bar"+i), ov = $("ov"+i);
+      if (bar) bar.style.width = (p*100) + "%";
+      if (ov) ov.style.width = (p*100) + "%";
+    }
+    document.title = running ? `${fmt(remaining)} · ${d.name}` : "20-Min Hockey Session";
+  }
+
+  // ---- Audio & feedback ----
+  let actx = null;
+  function beep(freq = 880, ms = 150, vol = .25){
+    if (!$("sound").checked) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "square"; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + ms/1000);
+      o.connect(g).connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + ms/1000);
+    } catch(e){}
+  }
+  function buzz(p){ try { navigator.vibrate && navigator.vibrate(p); } catch(e){} }
+  function toast(msg){
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  async function keepAwake(on){
+    try {
+      if (on && "wakeLock" in navigator && !wakeLock){
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } else if (!on && wakeLock){ await wakeLock.release(); wakeLock = null; }
+    } catch(e){}
+  }
+
+  // ---- Timer ----
+  function start(){
+    if (remaining <= 0) remaining = durOf(idx);
+    endAt = Date.now() + remaining * 1000;
+    running = true; lastBeep = null;
+    beep(660, 120);
+    keepAwake(true);
+    updatePlayer();
+  }
+  function pause(){
+    running = false;
+    remaining = Math.max(0, (endAt - Date.now()) / 1000);
+    keepAwake(false);
+    updatePlayer();
+  }
+  function goTo(i, autostart = false){
+    running = false;
+    idx = Math.max(0, Math.min(3, i));
+    remaining = durOf(idx);
+    if (autostart) start(); else { keepAwake(false); updatePlayer(); }
+    const card = $("card"+idx);
+    if (card) card.scrollIntoView({ behavior:"smooth", block:"center" });
+  }
+  function complete(){
+    running = false; remaining = 0; done[idx] = true;
+    beep(1046, 500, .3); buzz([300,100,300]);
+    if (idx < 3){
+      const next = byId[session[idx+1]];
+      if ($("autoNext").checked){
+        toast("Next up: " + next.name);
+        setTimeout(() => goTo(idx + 1, true), 1200);
+      } else {
+        toast("Drill done ✓  Tap ⏭ for " + next.name);
+        updatePlayer();
+      }
+    } else {
+      keepAwake(false);
+      toast("Session complete! 💪 Great work");
+      updatePlayer();
+    }
+  }
+  function tick(){
+    if (running){
+      remaining = Math.max(0, (endAt - Date.now()) / 1000);
+      const s = Math.ceil(remaining);
+      if (s <= 3 && s > 0 && s !== lastBeep){ lastBeep = s; beep(880, 120); buzz(80); }
+      if (remaining <= 0) complete();
+      updatePlayer();
+    }
+  }
+  setInterval(tick, 200);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible"){ if (running) keepAwake(true); tick(); }
+  });
+
+  // ---- Actions ----
+  function swap(i){
+    const cat = ORDER[i];
+    const pool = poolFor(cat).filter(d => d.id !== session[i]);
+    session[i] = pick(pool).id;
+    done[i] = false;
+    if (i === idx){ running = false; remaining = durOf(i); keepAwake(false); }
+    save(); render();
+    const card = $("card"+i);
+    if (card){ card.classList.add("swapping"); setTimeout(() => card.classList.remove("swapping"), 400); }
+  }
+
+  $("drills").addEventListener("click", e => {
+    const s = e.target.closest("[data-swap]"), r = e.target.closest("[data-run]");
+    if (s) swap(+s.dataset.swap);
+    if (r) goTo(+r.dataset.run, true);
+  });
+  $("newSession").addEventListener("click", () => {
+    if (running && !confirmSoft()) return;
+    newSession(session);
+    idx = 0; done = [false,false,false,false]; running = false; remaining = durOf(0);
+    keepAwake(false); save(); render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast("New session loaded 🔀");
+  });
+  function confirmSoft(){ pause(); return true; }
+
+  $("playBtn").addEventListener("click", () => {
+    if (running) pause();
+    else {
+      if (done[idx] && idx < 3 && remaining <= 0){ goTo(idx + 1, true); return; }
+      if (done.every(Boolean)){ done = [false,false,false,false]; goTo(0, true); return; }
+      start();
+    }
+  });
+  $("resetBtn").addEventListener("click", () => { done[idx] = false; goTo(idx, false); });
+  $("prevBtn").addEventListener("click", () => goTo(idx - 1, false));
+  $("nextBtn").addEventListener("click", () => goTo(idx + 1, false));
+  $("autoNext").addEventListener("change", save);
+  $("sound").addEventListener("change", save);
+
+  // ---- Init ----
+  const saved = load();
+  if (saved && Array.isArray(saved.session) && saved.session.length === 4 &&
+      saved.session.every((id,i) => byId[id] && byId[id].cat === ORDER[i])){
+    session = saved.session;
+    $("autoNext").checked = saved.autoNext !== false;
+    $("sound").checked = saved.sound !== false;
+  } else newSession();
+  remaining = durOf(0);
+  $("totalMins").textContent = ORDER.reduce((t,c) => t + CATS[c].mins, 0);
+  save();
+  render();
+})();
+</script>
+</body>
+</html>
